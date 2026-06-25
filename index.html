@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Random NIK Nasional - Alat Simulasi Terpadu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .ktp-bg {
+            background: linear-gradient(135deg, #a5f3fc 0%, #bae6fd 30%, #e0f2fe 70%, #bae6fd 100%);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: rgba(99, 102, 241, 0.2);
+            border-radius: 20px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(99, 102, 241, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-50 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-md shadow-brand-500/20">
+                    <i class="fa-solid fa-id-card text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">GenNIK <span class="text-brand-600 dark:text-brand-500">Nasional</span></h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Generator NIK Acak 38 Provinsi dengan Format Akurat (BPS & Kemendagri)</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <!-- Dark Mode Toggle -->
+                <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-all" title="Ubah Tema">
+                    <i id="themeIcon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Column: Controls & Configuration -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-5">
+                    <div class="border-b border-slate-100 dark:border-slate-700 pb-3">
+                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Konfigurasi Wilayah & Profil</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Konfigurasi detail geografis & biologis untuk struktur NIK.</p>
+                    </div>
+
+                    <!-- Province Selector -->
+                    <div>
+                        <label for="provinceSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Provinsi</label>
+                        <select id="provinceSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all text-sm font-medium text-slate-800 dark:text-white">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+
+                    <!-- Regency/City Selector -->
+                    <div>
+                        <label for="regencySelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Kabupaten / Kota</label>
+                        <select id="regencySelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all text-sm font-medium text-slate-800 dark:text-white">
+                            <!-- Populated dynamically by JS -->
+                        </select>
+                    </div>
+
+                    <!-- Gender & DoB Selection Group -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="genderSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Jenis Kelamin</label>
+                            <select id="genderSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all text-sm font-medium text-slate-800 dark:text-white">
+                                <option value="RANDOM">Acak</option>
+                                <option value="LAKI">Laki-laki</option>
+                                <option value="PEREMPUAN">Perempuan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Tgl Lahir</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="date" id="dobInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all text-sm font-medium text-slate-800 dark:text-white disabled:opacity-50" disabled>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DoB Random Toggle checkbox -->
+                    <div class="flex items-center space-x-2 bg-slate-50 dark:bg-slate-900/40 p-2.5 rounded-lg border border-slate-200/50 dark:border-slate-700/50">
+                        <input type="checkbox" id="dobRandomCheckbox" checked class="w-4 h-4 text-brand-600 bg-gray-100 border-gray-300 rounded focus:ring-brand-500 focus:ring-2">
+                        <label for="dobRandomCheckbox" class="text-xs font-medium text-slate-600 dark:text-slate-400 cursor-pointer select-none">Gunakan Tanggal Lahir Acak</label>
+                    </div>
+
+                    <!-- Prefix Code Preview -->
+                    <div class="bg-indigo-50/50 dark:bg-slate-900/60 p-3.5 rounded-xl border border-indigo-100 dark:border-slate-700">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold uppercase text-indigo-700 dark:text-indigo-400 tracking-wider">Prefix Kode Wilayah</span>
+                            <span id="prefixCodeBadge" class="font-mono text-base font-bold text-brand-600 dark:text-brand-400">000000</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Sesuai format: 2 digit Provinsi + 2 digit Kab/Kota + 2 digit Kecamatan (acak).</p>
+                    </div>
+
+                    <!-- Quantity Selection -->
+                    <div>
+                        <label for="quantityInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Jumlah NIK yang Digenerate</label>
+                        <div class="grid grid-cols-5 gap-1.5 mb-2">
+                            <button type="button" onclick="setQuantity(1)" class="qty-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 active-qty bg-brand-500 text-white dark:bg-brand-600">1</button>
+                            <button type="button" onclick="setQuantity(5)" class="qty-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700">5</button>
+                            <button type="button" onclick="setQuantity(10)" class="qty-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700">10</button>
+                            <button type="button" onclick="setQuantity(50)" class="qty-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700">50</button>
+                            <button type="button" onclick="setQuantity(100)" class="qty-btn py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700">100</button>
+                        </div>
+                        <div class="relative">
+                            <input type="number" id="quantityInput" min="1" max="500" value="1" class="w-full pl-4 pr-12 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all font-medium text-slate-800 dark:text-white text-sm" placeholder="Jumlah kustom (Maks. 500)">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 dark:text-slate-500">NIK</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button id="generateBtn" class="w-full bg-brand-600 hover:bg-brand-700 text-white py-3.5 px-6 rounded-xl font-semibold shadow-lg shadow-brand-500/20 active:scale-[0.98] transition-all flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+                        <span>Generate NIK Sekarang</span>
+                    </button>
+                </div>
+
+                <!-- Info Box (Educative Details) -->
+                <div class="bg-gradient-to-br from-brand-50 to-indigo-50 dark:from-slate-800/50 dark:to-slate-800/30 p-5 rounded-2xl border border-brand-100 dark:border-slate-700/60 shadow-sm">
+                    <h3 class="text-sm font-bold text-brand-800 dark:text-brand-400 flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Aturan Pembuatan NIK Resmi</span>
+                    </h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                        Nomor Induk Kependudukan (NIK) Indonesia terdiri atas <strong class="text-brand-600 dark:text-brand-400 font-bold">16 digit angka unik</strong> dengan struktur detail berikut:
+                    </p>
+                    <ul class="text-xs text-slate-600 dark:text-slate-400 mt-3 space-y-2 list-none pl-1 leading-relaxed">
+                        <li class="flex items-start space-x-2"><span class="font-bold text-brand-600 dark:text-brand-400 min-w-[32px] font-mono">1-2</span> <span>Kode Provinsi asal pendaftaran data.</span></li>
+                        <li class="flex items-start space-x-2"><span class="font-bold text-brand-600 dark:text-brand-400 min-w-[32px] font-mono">3-4</span> <span>Kode Kabupaten/Kota asal pendaftaran data.</span></li>
+                        <li class="flex items-start space-x-2"><span class="font-bold text-brand-600 dark:text-brand-400 min-w-[32px] font-mono">5-6</span> <span>Kode Kecamatan asal pendaftaran data.</span></li>
+                        <li class="flex items-start space-x-2"><span class="font-bold text-brand-600 dark:text-brand-400 min-w-[32px] font-mono">7-12</span> <span>Tanggal, Bulan, dan Tahun lahir (DDMMYY). Bagi <strong>Perempuan</strong>, nilai tanggal ditambahkan dengan angka <strong>40</strong>.</span></li>
+                        <li class="flex items-start space-x-2"><span class="font-bold text-brand-600 dark:text-brand-400 min-w-[32px] font-mono">13-16</span> <span>Nomor urut registrasi otomatis yang dimulai dari <strong class="font-mono">0001</strong>.</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right Column: Results & KTP Mockup Preview -->
+            <div class="lg:col-span-7 flex flex-col h-full space-y-6">
+                <!-- Notifications container -->
+                <div id="toast" class="hidden transform translate-y-[-10px] opacity-0 transition-all duration-300 fixed bottom-5 right-5 z-50 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-5 py-3.5 rounded-xl shadow-2xl flex items-center space-x-2 border border-slate-700 dark:border-slate-200">
+                    <i class="fa-solid fa-circle-check text-green-500"></i>
+                    <span id="toastMessage" class="text-sm font-medium">Berhasil disalin!</span>
+                </div>
+
+                <!-- KTP Preview Container (Dynamic card shown above results when selected) -->
+                <div id="ktpPreviewSection" class="hidden bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                    <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100 dark:border-slate-700">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-id-card text-brand-500"></i>
+                            <h3 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Pratinjau KTP Digital</h3>
+                        </div>
+                        <button onclick="closeKtpPreview()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs">
+                            <i class="fa-solid fa-xmark"></i> Tutup
+                        </button>
+                    </div>
+
+                    <!-- Authentic Mock KTP Card -->
+                    <div id="ktpCard" class="ktp-bg w-full aspect-[85.6/54] rounded-2xl border border-cyan-300/60 p-4 text-slate-900 shadow-lg relative flex flex-col justify-between overflow-hidden select-none select-none font-sans leading-tight">
+                        <!-- Hologram overlay effect -->
+                        <div class="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/10 to-white/0 pointer-events-none"></div>
+                        
+                        <!-- Header -->
+                        <div class="text-center w-full">
+                            <h4 id="ktpHeaderProv" class="text-[10px] sm:text-xs font-bold tracking-widest text-slate-800">PROVINSI SUMATERA UTARA</h4>
+                            <h5 id="ktpHeaderKab" class="text-[9px] sm:text-[11px] font-bold tracking-wider text-slate-800 -mt-0.5">KOTA MEDAN</h5>
+                        </div>
+
+                        <!-- KTP Content Area -->
+                        <div class="grid grid-cols-12 gap-1.5 mt-2 flex-grow">
+                            <!-- Left: Details -->
+                            <div class="col-span-9 text-[7px] sm:text-[10px] space-y-0.5 font-medium">
+                                <div class="flex items-baseline mb-1">
+                                    <span class="w-[80px] sm:w-[110px] font-extrabold text-[9px] sm:text-sm tracking-wide text-indigo-950">NIK</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span id="ktpNik" class="font-mono font-bold text-[9px] sm:text-base text-slate-900 tracking-wider">1273010101900001</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[80px] sm:w-[110px]">Nama</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span id="ktpNama" class="font-bold">RIZKY RAMADHAN</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[80px] sm:w-[110px]">Tempat/Tgl Lahir</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span id="ktpTtl" class="font-semibold">MEDAN, 01-01-1990</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[80px] sm:w-[110px]">Jenis Kelamin</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span id="ktpGender" class="font-semibold">LAKI-LAKI</span>
+                                    <span class="ml-auto mr-1.5 sm:mr-4">Gol. Darah : <span id="ktpGolDarah">-</span></span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[80px] sm:w-[110px]">Alamat</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span id="ktpAlamat" class="font-semibold">JL. MERDEKA NO. 45</span>
+                                </div>
+                                <div class="flex pl-3 sm:pl-5">
+                                    <span class="w-[67px] sm:w-[95px]">RT/RW</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span id="ktpRtRw" class="font-semibold">002/001</span>
+                                </div>
+                                <div class="flex pl-3 sm:pl-5">
+                                    <span class="w-[67px] sm:w-[95px]">Kel/Desa</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span id="ktpKel" class="font-semibold">KAMPUNG BARU</span>
+                                </div>
+                                <div class="flex pl-3 sm:pl-5">
+                                    <span class="w-[67px] sm:w-[95px]">Kecamatan</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span id="ktpKec" class="font-semibold">MEDAN BARAT</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[80px] sm:w-[110px]">Agama</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span id="ktpAgama" class="font-semibold">ISLAM</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[80px] sm:w-[110px]">Status Perkawinan</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span id="ktpStatus" class="font-semibold">BELUM KAWIN</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[80px] sm:w-[110px]">Pekerjaan</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span id="ktpKerja" class="font-semibold">KARYAWAN SWASTA</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[80px] sm:w-[110px]">Kewarganegaraan</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span id="ktpKwn" class="font-semibold">WNI</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[80px] sm:w-[110px]">Berlaku Hingga</span>
+                                    <span class="mr-1.5">:</span>
+                                    <span class="font-bold">SEUMUR HIDUP</span>
+                                </div>
+                            </div>
+
+                            <!-- Right: Picture and Signature -->
+                            <div class="col-span-3 flex flex-col items-center justify-between py-1">
+                                <!-- Photo Frame with Gender placeholder -->
+                                <div id="ktpPhotoFrame" class="w-full aspect-[3/4] border-2 border-slate-500/30 flex flex-col items-center justify-center relative overflow-hidden bg-rose-600">
+                                    <i id="ktpPhotoIcon" class="fa-solid fa-user-tie text-[22px] sm:text-4.5xl text-white/95 mt-1 sm:mt-2"></i>
+                                    <!-- Simple vector shoulders -->
+                                    <div class="absolute bottom-0 w-8 sm:w-16 h-4 sm:h-8 bg-slate-800 rounded-t-full"></div>
+                                </div>
+                                
+                                <!-- Issuing info & Signature -->
+                                <div class="text-[5px] sm:text-[7px] text-center w-full mt-1">
+                                    <div id="ktpIssueCity" class="font-bold uppercase leading-none">MEDAN</div>
+                                    <div id="ktpIssueDate" class="leading-none mt-0.5">25-06-2026</div>
+                                    <div class="h-5 sm:h-8 flex items-center justify-center mt-0.5 relative">
+                                        <svg class="w-10 sm:w-16 h-full opacity-80" viewBox="0 0 100 50">
+                                            <path d="M10,25 Q30,10 50,25 T90,25" fill="none" stroke="#1e3a8a" stroke-width="2"/>
+                                            <path d="M20,35 Q40,15 60,35 T80,15" fill="none" stroke="#1e3a8a" stroke-width="1.5"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main results widget -->
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col flex-grow">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-100 dark:border-slate-700 pb-4 mb-4 gap-4">
+                        <div>
+                            <h2 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center space-x-2">
+                                <span>Hasil Generate</span>
+                                <span id="resultCountBadge" class="hidden text-xs bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded-full font-semibold">0 NIK</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Daftar nomor NIK nasional hasil generate (klik baris untuk pratinjau KTP).</p>
+                        </div>
+                        
+                        <!-- Utility Actions -->
+                        <div id="utilityActions" class="hidden flex items-center gap-2 self-stretch sm:self-auto">
+                            <button onclick="copyAll()" class="flex-1 sm:flex-initial text-xs font-semibold bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 px-4 py-2.5 rounded-xl transition-all flex items-center justify-center space-x-1.5">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Salin Semua</span>
+                            </button>
+                            <button onclick="downloadAsText()" class="flex-1 sm:flex-initial text-xs font-semibold bg-brand-50 dark:bg-slate-700 hover:bg-brand-100 dark:hover:bg-slate-600 text-brand-600 dark:text-brand-300 px-4 py-2.5 rounded-xl transition-all flex items-center justify-center space-x-1.5">
+                                <i class="fa-solid fa-download"></i>
+                                <span>Unduh (.TXT)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Placeholder/Empty State -->
+                    <div id="emptyState" class="flex-grow flex flex-col items-center justify-center py-16 text-center">
+                        <div class="bg-slate-100 dark:bg-slate-700/50 p-6 rounded-full mb-4 text-slate-400 dark:text-slate-600">
+                            <i class="fa-solid fa-id-card-clip text-5xl"></i>
+                        </div>
+                        <h3 class="text-base font-semibold text-slate-800 dark:text-slate-200">Belum Ada NIK</h3>
+                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1 max-w-xs mx-auto">Silakan sesuaikan konfigurasi dan tekan tombol "Generate NIK Sekarang" untuk membuat simulasi data.</p>
+                    </div>
+
+                    <!-- Results List -->
+                    <div id="resultsWrapper" class="hidden flex-grow flex flex-col">
+                        <div id="resultsList" class="space-y-2 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                            <!-- Dynamic Content -->
+                        </div>
+                        
+                        <!-- History Segment -->
+                        <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700 flex justify-between items-center text-xs text-slate-400 dark:text-slate-500">
+                            <span id="generationTimestamp">Dibuat pada: -</span>
+                            <button onclick="clearResults()" class="hover:text-red-500 flex items-center space-x-1 transition-all">
+                                <i class="fa-regular fa-trash-can"></i>
+                                <span>Bersihkan Hasil</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 py-6 mt-12 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="text-xs text-slate-500 dark:text-slate-400">© 2026 GenNIK Nasional - Aplikasi Pengujian Validasi Form NIK Seluruh Indonesia.</p>
+            <p class="text-[10px] text-slate-400 dark:text-slate-500">
+                Aplikasi ini tidak mengirim data apa pun ke server. Seluruh proses generate dikerjakan secara offline langsung pada browser klien (In-Memory).
+            </p>
+        </div>
+    </footer>
+
+    <!-- App Logic & Database -->
+    <script>
+        // Database Kode Wilayah (Provinsi & Kabupaten/Kota) Seluruh Indonesia
+        const wilayahData = {
+            "11": {
+                name: "Aceh",
+                regencies: {
+                    "01": "Kab. Aceh Barat", "02": "Kab. Aceh Besar", "03": "Kab. Aceh Selatan", "04": "Kab. Aceh Singkil",
+                    "05": "Kab. Aceh Tamiang", "06": "Kab. Aceh Tengah", "07": "Kab. Aceh Tenggara", "08": "Kab. Aceh Timur",
+                    "09": "Kab. Aceh Utara", "10": "Kab. Bener Meriah", "11": "Kab. Bireuen", "12": "Kab. Gayo Lues",
+                    "13": "Kab. Nagan Raya", "14": "Kab. Pidie", "15": "Kab. Pidie Jaya", "16": "Kab. Simeulue",
+                    "71": "Kota Banda Aceh", "72": "Kota Langsa", "73": "Kota Lhokseumawe", "74": "Kota Sabang", "75": "Kota Subulussalam"
+                }
+            },
+            "12": {
+                name: "Sumatera Utara",
+                regencies: {
+                    "01": "Kab. Asahan", "02": "Kab. Batu Bara", "03": "Kab. Dairi", "04": "Kab. Deli Serdang",
+                    "05": "Kab. Humbang Hasundutan", "06": "Kab. Karo", "07": "Kab. Labuhanbatu", "08": "Kab. Labuhanbatu Selatan",
+                    "09": "Kab. Labuhanbatu Utara", "10": "Kab. Langkat", "11": "Kab. Mandailing Natal", "12": "Kab. Nias",
+                    "13": "Kab. Nias Barat", "14": "Kab. Nias Selatan", "15": "Kab. Nias Utara", "16": "Kab. Padang Lawas",
+                    "17": "Kab. Padang Lawas Utara", "18": "Kab. Pakpak Bharat", "19": "Kab. Samosir", "20": "Kab. Serdang Bedagai",
+                    "21": "Kab. Simalungun", "22": "Kab. Tapanuli Selatan", "23": "Kab. Tapanuli Tengah", "24": "Kab. Tapanuli Utara",
+                    "25": "Kab. Toba Samosir", "71": "Kota Binjai", "72": "Kota Gunungsitoli", "73": "Kota Medan",
+                    "74": "Kota Padangsidimpuan", "75": "Kota Pematangsiantar", "76": "Kota Sibolga", "77": "Kota Tanjungbalai", "78": "Kota Tebing Tinggi"
+                }
+            },
+            "13": {
+                name: "Sumatera Barat",
+                regencies: {
+                    "01": "Kab. Agam", "02": "Kab. Dharmasraya", "03": "Kab. Kepulauan Mentawai", "04": "Kab. Lima Puluh Kota",
+                    "05": "Kab. Padang Pariaman", "06": "Kab. Pasaman", "07": "Kab. Pasaman Barat", "08": "Kab. Pesisir Selatan",
+                    "09": "Kab. Sijunjung", "10": "Kab. Solok", "11": "Kab. Solok Selatan", "12": "Kab. Tanah Datar",
+                    "71": "Kota Bukittinggi", "72": "Kota Padang", "73": "Kota Padangpanjang", "74": "Kota Pariaman",
+                    "75": "Kota Payakumbuh", "76": "Kota Sawahlunto", "77": "Kota Solok"
+                }
+            },
+            "14": {
+                name: "Riau",
+                regencies: {
+                    "01": "Kab. Bengkalis", "02": "Kab. Indragiri Hilir", "03": "Kab. Indragiri Hulu", "04": "Kab. Kampar",
+                    "05": "Kab. Kepulauan Meranti", "06": "Kab. Kuantan Singingi", "07": "Kab. Pelalawan", "08": "Kab. Rokan Hilir",
+                    "09": "Kab. Rokan Hulu", "10": "Kab. Siak", "71": "Kota Dumai", "72": "Kota Pekanbaru"
+                }
+            },
+            "15": {
+                name: "Jambi",
+                regencies: {
+                    "01": "Kab. Batanghari", "02": "Kab. Bungo", "03": "Kab. Kerinci", "04": "Kab. Merangin",
+                    "05": "Kab. Muaro Jambi", "06": "Kab. Sarolangun", "07": "Kab. Tanjung Jabung Barat", "08": "Kab. Tanjung Jabung Timur",
+                    "09": "Kab. Tebo", "71": "Kota Jambi", "72": "Kota Sungai Penuh"
+                }
+            },
+            "16": {
+                name: "Sumatera Selatan",
+                regencies: {
+                    "01": "Kab. Banyuasin", "02": "Kab. Empat Lawang", "03": "Kab. Lahat", "04": "Kab. Muara Enim",
+                    "05": "Kab. Musi Banyuasin", "06": "Kab. Musi Rawas", "07": "Kab. Musi Rawas Utara", "08": "Kab. Ogan Ilir",
+                    "09": "Kab. Ogan Komering Ilir", "10": "Kab. Ogan Komering Ulu", "11": "Kab. Ogan Komering Ulu Selatan",
+                    "12": "Kab. Ogan Komering Ulu Timur", "13": "Kab. Penukal Abab Lematang Ilir", "71": "Kota Lubuklinggau",
+                    "72": "Kota Pagar Alam", "73": "Kota Palembang", "74": "Kota Prabumulih"
+                }
+            },
+            "17": {
+                name: "Bengkulu",
+                regencies: {
+                    "01": "Kab. Bengkulu Selatan", "02": "Kab. Bengkulu Tengah", "03": "Kab. Bengkulu Utara", "04": "Kab. Kaur",
+                    "05": "Kab. Kepahiang", "06": "Kab. Lebong", "07": "Kab. Mukomuko", "08": "Kab. Rejang Lebong",
+                    "09": "Kab. Seluma", "71": "Kota Bengkulu"
+                }
+            },
+            "18": {
+                name: "Lampung",
+                regencies: {
+                    "01": "Kab. Lampung Barat", "02": "Kab. Lampung Selatan", "03": "Kab. Lampung Tengah", "04": "Kab. Lampung Timur",
+                    "05": "Kab. Lampung Utara", "06": "Kab. Mesuji", "07": "Kab. Pesawaran", "08": "Kab. Pesisir Barat",
+                    "09": "Kab. Pringsewu", "10": "Kab. Tanggamus", "11": "Kab. Tulang Bawang", "12": "Kab. Tulang Bawang Barat",
+                    "13": "Kab. Way Kanan", "71": "Kota Bandar Lampung", "72": "Kota Metro"
+                }
+            },
+            "19": {
+                name: "Kepulauan Bangka Belitung",
+                regencies: {
+                    "01": "Kab. Bangka", "02": "Kab. Bangka Barat", "03": "Kab. Bangka Selatan", "04": "Kab. Bangka Tengah",
+                    "05": "Kab. Belitung", "06": "Kab. Belitung Timur", "71": "Kota Pangkalpinang"
+                }
+            },
+            "21": {
+                name: "Kepulauan Riau",
+                regencies: {
+                    "01": "Kab. Bintan", "02": "Kab. Karimun", "03": "Kab. Kepulauan Anambas", "04": "Kab. Lingga",
+                    "05": "Kab. Natuna", "71": "Kota Batam", "72": "Kota Tanjungpinang"
+                }
+            },
+            "31": {
+                name: "DKI Jakarta",
+                regencies: {
+                    "01": "Kab. Kepulauan Seribu", "71": "Kota Jakarta Barat", "72": "Kota Jakarta Pusat", "73": "Kota Jakarta Selatan",
+                    "74": "Kota Jakarta Timur", "75": "Kota Jakarta Utara"
+                }
+            },
+            "32": {
+                name: "Jawa Barat",
+                regencies: {
+                    "01": "Kab. Bandung", "02": "Kab. Bandung Barat", "03": "Kab. Bekasi", "04": "Kab. Bogor",
+                    "05": "Kab. Ciamis", "06": "Kab. Cianjur", "07": "Kab. Cirebon", "08": "Kab. Garut", "09": "Kab. Indramayu",
+                    "10": "Kab. Karawang", "11": "Kab. Kuningan", "12": "Kab. Majalengka", "13": "Kab. Pangandaran",
+                    "14": "Kab. Purwakarta", "15": "Kab. Subang", "16": "Kab. Sukabumi", "17": "Kab. Sumedang", "18": "Kab. Tasikmalaya",
+                    "71": "Kota Bandung", "72": "Kota Banjar", "73": "Kota Bekasi", "74": "Kota Bogor", "75": "Kota Cimahi",
+                    "76": "Kota Cirebon", "77": "Kota Depok", "78": "Kota Sukabumi", "79": "Kota Tasikmalaya"
+                }
+            },
+            "33": {
+                name: "Jawa Tengah",
+                regencies: {
+                    "01": "Kab. Banjarnegara", "02": "Kab. Banyumas", "03": "Kab. Batang", "04": "Kab. Blora", "05": "Kab. Boyolali",
+                    "06": "Kab. Brebes", "07": "Kab. Cilacap", "08": "Kab. Demak", "09": "Kab. Grobogan", "10": "Kab. Jepara",
+                    "11": "Kab. Karanganyar", "12": "Kab. Kebumen", "13": "Kab. Kendal", "14": "Kab. Klaten", "15": "Kab. Kudus",
+                    "16": "Kab. Magelang", "17": "Kab. Pati", "18": "Kab. Pekalongan", "19": "Kab. Pemalang", "20": "Kab. Purbalingga",
+                    "21": "Kab. Purworejo", "22": "Kab. Rembang", "23": "Kab. Semarang", "24": "Kab. Sragen", "25": "Kab. Sukoharjo",
+                    "26": "Kab. Tegal", "27": "Kab. Temanggung", "28": "Kab. Wonogiri", "29": "Kab. Wonosobo", "71": "Kota Magelang",
+                    "72": "Kota Pekalongan", "73": "Kota Salatiga", "74": "Kota Semarang", "75": "Kota Surakarta (Solo)", "76": "Kota Tegal"
+                }
+            },
+            "34": {
+                name: "DI Yogyakarta",
+                regencies: {
+                    "01": "Kab. Bantul", "02": "Kab. Gunungkidul", "03": "Kab. Kulon Progo", "04": "Kab. Sleman", "71": "Kota Yogyakarta"
+                }
+            },
+            "35": {
+                name: "Jawa Timur",
+                regencies: {
+                    "01": "Kab. Bangkalan", "02": "Kab. Banyuwangi", "03": "Kab. Blitar", "04": "Kab. Bojonegoro", "05": "Kab. Bondowoso",
+                    "06": "Kab. Gresik", "07": "Kab. Jember", "08": "Kab. Jombang", "09": "Kab. Kediri", "10": "Kab. Lamongan",
+                    "11": "Kab. Lumajang", "12": "Kab. Madiun", "13": "Kab. Magetan", "14": "Kab. Malang", "15": "Kab. Mojokerto",
+                    "16": "Kab. Nganjuk", "17": "Kab. Ngawi", "18": "Kab. Pacitan", "19": "Kab. Pamekasan", "20": "Kab. Pasuruan",
+                    "21": "Kab. Ponorogo", "22": "Kab. Probolinggo", "23": "Kab. Sampang", "24": "Kab. Sidoarjo", "25": "Kab. Situbondo",
+                    "26": "Kab. Sumenep", "27": "Kab. Trenggalek", "28": "Kab. Tuban", "29": "Kab. Tulungagung", "71": "Kota Batu",
+                    "72": "Kota Blitar", "73": "Kota Kediri", "74": "Kota Madiun", "75": "Kota Malang", "76": "Kota Mojokerto",
+                    "77": "Kota Pasuruan", "78": "Kota Probolinggo", "79": "Kota Surabaya"
+                }
+            },
+            "36": {
+                name: "Banten",
+                regencies: {
+                    "01": "Kab. Lebak", "02": "Kab. Pandeglang", "03": "Kab. Tangerang", "04": "Kab. Serang",
+                    "71": "Kota Cilegon", "72": "Kota Serang", "73": "Kota Tangerang", "74": "Kota Tangerang Selatan"
+                }
+            },
+            "51": {
+                name: "Bali",
+                regencies: {
+                    "01": "Kab. Badung", "02": "Kab. Bangli", "03": "Kab. Buleleng", "04": "Kab. Gianyar", "05": "Kab. Jembrana",
+                    "06": "Kab. Karangasem", "07": "Kab. Klungkung", "08": "Kab. Tabanan", "71": "Kota Denpasar"
+                }
+            },
+            "52": {
+                name: "Nusa Tenggara Barat",
+                regencies: {
+                    "01": "Kab. Bima", "02": "Kab. Dompu", "03": "Kab. Lombok Barat", "04": "Kab. Lombok Tengah", "05": "Kab. Lombok Timur",
+                    "06": "Kab. Lombok Utara", "07": "Kab. Sumbawa", "08": "Kab. Sumbawa Barat", "71": "Kota Bima", "72": "Kota Mataram"
+                }
+            },
+            "53": {
+                name: "Nusa Tenggara Timur",
+                regencies: {
+                    "01": "Kab. Alor", "02": "Kab. Belu", "03": "Kab. Ende", "04": "Kab. Flores Timur", "05": "Kab. Kupang",
+                    "06": "Kab. Lembata", "07": "Kab. Malaka", "08": "Kab. Manggarai", "09": "Kab. Manggarai Barat", "10": "Kab. Manggarai Timur",
+                    "11": "Kab. Nagekeo", "12": "Kab. Ngada", "13": "Kab. Rote Ndao", "14": "Kab. Sabu Raijua", "15": "Kab. Sikka",
+                    "16": "Kab. Sumba Barat", "17": "Kab. Sumba Barat Daya", "18": "Kab. Sumba Tengah", "19": "Kab. Sumba Timur",
+                    "20": "Kab. Timor Tengah Selatan", "21": "Kab. Timor Tengah Utara", "71": "Kota Kupang"
+                }
+            },
+            "61": {
+                name: "Kalimantan Barat",
+                regencies: {
+                    "01": "Kab. Bengkayang", "02": "Kab. Kapuas Hulu", "03": "Kab. Kayong Utara", "04": "Kab. Ketapang", "05": "Kab. Kubu Raya",
+                    "06": "Kab. Landak", "07": "Kab. Melawi", "08": "Kab. Pontianak", "09": "Kab. Sambas", "10": "Kab. Sanggau",
+                    "11": "Kab. Sekadau", "12": "Kab. Sintang", "71": "Kota Pontianak", "72": "Kota Singkawang"
+                }
+            },
+            "62": {
+                name: "Kalimantan Tengah",
+                regencies: {
+                    "01": "Kab. Barito Selatan", "02": "Kab. Barito Timur", "03": "Kab. Barito Utara", "04": "Kab. Gunung Mas",
+                    "05": "Kab. Kapuas", "06": "Kab. Katingan", "07": "Kab. Kotawaringin Barat", "08": "Kab. Kotawaringin Timur",
+                    "09": "Kab. Lamandau", "10": "Kab. Murung Raya", "11": "Kab. Pulang Pisau", "12": "Kab. Sukamara",
+                    "13": "Kab. Seruyan", "71": "Kota Palangka Raya"
+                }
+            },
+            "63": {
+                name: "Kalimantan Selatan",
+                regencies: {
+                    "01": "Kab. Balangan", "02": "Kab. Banjar", "03": "Kab. Barito Kuala", "04": "Kab. Hulu Sungai Selatan",
+                    "05": "Kab. Hulu Sungai Tengah", "06": "Kab. Hulu Sungai Utara", "07": "Kab. Kotabaru", "08": "Kab. Tabalong",
+                    "09": "Kab. Tanah Bumbu", "10": "Kab. Tanah Laut", "11": "Kab. Tapin", "71": "Kota Banjarbaru", "72": "Kota Banjarmasin"
+                }
+            },
+            "64": {
+                name: "Kalimantan Timur",
+                regencies: {
+                    "01": "Kab. Berau", "02": "Kab. Kutai Barat", "03": "Kab. Kutai Kartanegara", "04": "Kab. Kutai Timur",
+                    "05": "Kab. Mahakam Ulu", "06": "Kab. Paser", "07": "Kab. Penajam Paser Utara", "71": "Kota Balikpapan",
+                    "72": "Kota Bontang", "73": "Kota Samarinda"
+                }
+            },
+            "65": {
+                name: "Kalimantan Utara",
+                regencies: {
+                    "01": "Kab. Bulungan", "02": "Kab. Malinau", "03": "Kab. Nunukan", "04": "Kab. Tana Tidung", "71": "Kota Tarakan"
+                }
+            },
+            "71": {
+                name: "Sulawesi Utara",
+                regencies: {
+                    "01": "Kab. Bolaang Mongondow", "02": "Kab. Bolaang Mongondow Selatan", "03": "Kab. Bolaang Mongondow Timur",
+                    "04": "Kab. Bolaang Mongondow Utara", "05": "Kab. Kepulauan Sangihe", "06": "Kab. Kepulauan Siau Tagulandang Biaro",
+                    "07": "Kab. Kepulauan Talaud", "08": "Kab. Minahasa", "09": "Kab. Minahasa Selatan", "10": "Kab. Minahasa Tenggara",
+                    "11": "Kab. Minahasa Utara", "71": "Kota Bitung", "72": "Kota Kotamobagu", "73": "Kota Manado", "74": "Kota Tomohon"
+                }
+            },
+            "72": {
+                name: "Sulawesi Tengah",
+                regencies: {
+                    "01": "Kab. Banggai", "02": "Kab. Banggai Kepulauan", "03": "Kab. Banggai Laut", "04": "Kab. Buol",
+                    "05": "Kab. Donggala", "06": "Kab. Morowali", "07": "Kab. Morowali Utara", "08": "Kab. Parigi Moutong",
+                    "09": "Kab. Poso", "10": "Kab. Sigi", "11": "Kab. Tojo Una-Una", "12": "Kab. Toli-Toli", "71": "Kota Palu"
+                }
+            },
+            "73": {
+                name: "Sulawesi Selatan",
+                regencies: {
+                    "01": "Kab. Bantaeng", "02": "Kab. Barru", "03": "Kab. Bone", "04": "Kab. Bulukumba", "05": "Kab. Enrekang",
+                    "06": "Kab. Gowa", "07": "Kab. Jeneponto", "08": "Kab. Kepulauan Selayar", "09": "Kab. Luwu", "10": "Kab. Luwu Timur",
+                    "11": "Kab. Luwu Utara", "12": "Kab. Maros", "13": "Kab. Pangkajene dan Kepulauan", "14": "Kab. Pinrang",
+                    "15": "Kab. Sidenreng Rappang", "16": "Kab. Sinjai", "17": "Kab. Soppeng", "18": "Kab. Takalar", "19": "Kab. Tana Toraja",
+                    "20": "Kab. Toraja Utara", "21": "Kab. Wajo", "71": "Kota Makassar", "72": "Kota Palopo", "73": "Kota Parepare"
+                }
+            },
+            "74": {
+                name: "Sulawesi Tenggara",
+                regencies: {
+                    "01": "Kab. Bombana", "02": "Kab. Buton", "03": "Kab. Buton Selatan", "04": "Kab. Buton Tengah",
+                    "05": "Kab. Buton Utara", "06": "Kab. Kolaka", "07": "Kab. Kolaka Timur", "08": "Kab. Kolaka Utara",
+                    "09": "Kab. Konawe", "10": "Kab. Konawe Kepulauan", "11": "Kab. Konawe Selatan", "12": "Kab. Konawe Utara",
+                    "13": "Kab. Muna", "14": "Kab. Muna Barat", "15": "Kab. Wakatobi", "71": "Kota Bau-Bau", "72": "Kota Kendari"
+                }
+            },
+            "75": {
+                name: "Gorontalo",
+                regencies: {
+                    "01": "Kab. Boalemo", "02": "Kab. Bone Bolango", "03": "Kab. Gorontalo", "04": "Kab. Gorontalo Utara",
+                    "05": "Kab. Pohuwato", "71": "Kota Gorontalo"
+                }
+            },
+            "76": {
+                name: "Sulawesi Barat",
+                regencies: {
+                    "01": "Kab. Majene", "02": "Kab. Mamasa", "03": "Kab. Mamuju", "04": "Kab. Mamuju Tengah",
+                    "05": "Kab. Mamuju Utara", "06": "Kab. Polewali Mandar"
+                }
+            },
+            "81": {
+                name: "Maluku",
+                regencies: {
+                    "01": "Kab. Buru", "02": "Kab. Buru Selatan", "03": "Kab. Kepulauan Aru", "04": "Kab. Maluku Barat Daya",
+                    "05": "Kab. Maluku Tengah", "06": "Kab. Maluku Tenggara", "07": "Kab. Maluku Tenggara Barat",
+                    "08": "Kab. Seram Bagian Barat", "09": "Kab. Seram Bagian Timur", "71": "Kota Ambon", "72": "Kota Tual"
+                }
+            },
+            "82": {
+                name: "Maluku Utara",
+                regencies: {
+                    "01": "Kab. Halmahera Barat", "02": "Kab. Halmahera Tengah", "03": "Kab. Halmahera Timur", "04": "Kab. Halmahera Selatan",
+                    "05": "Kab. Halmahera Utara", "06": "Kab. Kepulauan Sula", "07": "Kab. Pulau Morotai", "08": "Kab. Pulau Taliabu",
+                    "71": "Kota Ternate", "72": "Kota Tidore Kepulauan"
+                }
+            },
+            "91": {
+                name: "Papua",
+                regencies: {
+                    "01": "Kab. Biak Numfor", "02": "Kab. Jayapura", "03": "Kab. Keerom", "04": "Kab. Kepulauan Yapen",
+                    "05": "Kab. Mamberamo Raya", "06": "Kab. Sarmi", "07": "Kab. Supiori", "08": "Kab. Waropen", "71": "Kota Jayapura"
+                }
+            },
+            "92": {
+                name: "Papua Barat",
+                regencies: {
+                    "01": "Kab. Fakfak", "02": "Kab. Kaimana", "03": "Kab. Manokwari", "04": "Kab. Manokwari Selatan",
+                    "05": "Kab. Maybrat", "06": "Kab. Pegunungan Arfak", "07": "Kab. Raja Ampat", "08": "Kab. Sorong",
+                    "09": "Kab. Sorong Selatan", "10": "Kab. Tambrauw", "11": "Kab. Teluk Bintuni", "12": "Kab. Teluk Wondama", "71": "Kota Sorong"
+                }
+            }
+        };
+
+        // Name database to fit Indonesian demographics
+        const indonesianNames = {
+            "LAKI": [
+                "Budi Santoso", "Aditya Wijaya", "Rian Hidayat", "Andi Pratama", "Dimas Saputra",
+                "Eko Prasetyo", "Ferry Hermawan", "Rizky Ramadhan", "Hendra Wijaya", "Agus Setiawan",
+                "Ahmad Fauzi", "Taufik Hidayat", "Muhammad Yusuf", "Fajar Nugraha", "Deny Sulistyo",
+                "Rudi Hartono", "Bayu Pamungkas", "Gilang Ramadhan", "Wawan Kurniawan", "Aris Munandar"
+            ],
+            "PEREMPUAN": [
+                "Siti Aminah", "Dewi Lestari", "Rina Kartika", "Sri Wahyuni", "Indah Permatasari",
+                "Mega Utami", "Fitriani", "Dian Sastrowardoyo", "Wulan Guritno", "Anisa Rahmawati",
+                "Siti Nurhaliza", "Putri Lestari", "Amalia Kartika", "Kartika Sari", "Novianti",
+                "Yuni Shara", "Ria Ricis", "Lesti Kejora", "Indri Hapsari", "Tri Wahyuni"
+            ]
+        };
+
+        const listKecamatan = ["Medan Barat", "Kebayoran Baru", "Gubeng", "Sukasari", "Banjarsari", "Danurejan", "Tampan", "Rumbai", "Mariso", "Teluk Betung"];
+        const listKelurahan = ["Kampung Baru", "Selong", "Kertajaya", "Gegerkalong", "Keprabon", "Suryatmajan", "Sidomulyo", "Limbungan", "Lette", "Gedong Meneng"];
+        const listAgama = ["ISLAM", "KRISTEN", "KATOLIK", "HINDU", "BUDHA", "KHONGHUCU"];
+        const listStatus = ["BELUM KAWIN", "KAWIN", "CERAI HIDUP", "CERAI MATI"];
+        const listPekerjaan = ["KARYAWAN SWASTA", "PNS", "WIRASWASTA", "PELAJAR/MAHASISWA", "BURUH HARIAN LEPAS", "IBU RUMAH TANGGA"];
+        const listGolDarah = ["A", "B", "AB", "O", "-"];
+
+        // State variables
+        let currentQuantity = 1;
+        let generatedData = []; // Stores complete objects for simulated citizens
+
+        const provinceSelect = document.getElementById('provinceSelect');
+        const regencySelect = document.getElementById('regencySelect');
+        const genderSelect = document.getElementById('genderSelect');
+        const dobInput = document.getElementById('dobInput');
+        const dobRandomCheckbox = document.getElementById('dobRandomCheckbox');
+        const prefixCodeBadge = document.getElementById('prefixCodeBadge');
+        
+        const quantityInput = document.getElementById('quantityInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const emptyState = document.getElementById('emptyState');
+        const resultsWrapper = document.getElementById('resultsWrapper');
+        const resultsList = document.getElementById('resultsList');
+        const resultCountBadge = document.getElementById('resultCountBadge');
+        const utilityActions = document.getElementById('utilityActions');
+        const generationTimestamp = document.getElementById('generationTimestamp');
+        
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        // KTP Mockup preview elements
+        const ktpPreviewSection = document.getElementById('ktpPreviewSection');
+        const ktpHeaderProv = document.getElementById('ktpHeaderProv');
+        const ktpHeaderKab = document.getElementById('ktpHeaderKab');
+        const ktpNik = document.getElementById('ktpNik');
+        const ktpNama = document.getElementById('ktpNama');
+        const ktpTtl = document.getElementById('ktpTtl');
+        const ktpGender = document.getElementById('ktpGender');
+        const ktpGolDarah = document.getElementById('ktpGolDarah');
+        const ktpAlamat = document.getElementById('ktpAlamat');
+        const ktpRtRw = document.getElementById('ktpRtRw');
+        const ktpKel = document.getElementById('ktpKel');
+        const ktpKec = document.getElementById('ktpKec');
+        const ktpAgama = document.getElementById('ktpAgama');
+        const ktpStatus = document.getElementById('ktpStatus');
+        const ktpKerja = document.getElementById('ktpKerja');
+        const ktpKwn = document.getElementById('ktpKwn');
+        const ktpIssueCity = document.getElementById('ktpIssueCity');
+        const ktpIssueDate = document.getElementById('ktpIssueDate');
+        const ktpPhotoFrame = document.getElementById('ktpPhotoFrame');
+        const ktpPhotoIcon = document.getElementById('ktpPhotoIcon');
+
+        // Theme management
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            themeIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        });
+
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+            themeIcon.className = 'fa-solid fa-sun';
+        }
+
+        function initApp() {
+            // Fill Provinces
+            provinceSelect.innerHTML = '';
+            Object.keys(wilayahData).sort().forEach(provCode => {
+                const option = document.createElement('option');
+                option.value = provCode;
+                option.textContent = `${provCode} - ${wilayahData[provCode].name}`;
+                provinceSelect.appendChild(option);
+            });
+
+            // Trigger Regency population
+            updateRegencySelect();
+            
+            // Default random date for dob input picker
+            dobInput.value = "1995-08-17";
+        }
+
+        function updateRegencySelect() {
+            const selectedProv = provinceSelect.value;
+            const regencies = wilayahData[selectedProv].regencies;
+            regencySelect.innerHTML = '';
+            
+            Object.keys(regencies).sort().forEach(regCode => {
+                const option = document.createElement('option');
+                option.value = regCode;
+                option.textContent = `${regCode} - ${regencies[regCode]}`;
+                regencySelect.appendChild(option);
+            });
+
+            updatePrefixBadge();
+        }
+
+        function updatePrefixBadge() {
+            const provCode = provinceSelect.value;
+            const regCode = regencySelect.value;
+            // District is typically random for simulation, let's represent as "01" or placeholder for kecamatan
+            prefixCodeBadge.textContent = `${provCode}${regCode}01`;
+        }
+
+        provinceSelect.addEventListener('change', updateRegencySelect);
+        regencySelect.addEventListener('change', updatePrefixBadge);
+
+        dobRandomCheckbox.addEventListener('change', (e) => {
+            dobInput.disabled = e.target.checked;
+        });
+
+        // Set Quantity
+        function setQuantity(val) {
+            currentQuantity = val;
+            quantityInput.value = val;
+            
+            document.querySelectorAll('.qty-btn').forEach(btn => {
+                if (parseInt(btn.textContent) === val) {
+                    btn.classList.add('bg-brand-500', 'text-white', 'dark:bg-brand-600', 'active-qty');
+                } else {
+                    btn.classList.remove('bg-brand-500', 'text-white', 'dark:bg-brand-600', 'active-qty');
+                }
+            });
+        }
+
+        quantityInput.addEventListener('input', (e) => {
+            let val = parseInt(e.target.value);
+            if (isNaN(val) || val < 1) {
+                val = 1;
+            } else if (val > 500) {
+                val = 500;
+                quantityInput.value = 500;
+                showToast("Batas maksimal generate sekali jalan adalah 500 NIK");
+            }
+            currentQuantity = val;
+
+            document.querySelectorAll('.qty-btn').forEach(btn => {
+                if (parseInt(btn.textContent) === val) {
+                    btn.classList.add('bg-brand-500', 'text-white', 'dark:bg-brand-600', 'active-qty');
+                } else {
+                    btn.classList.remove('bg-brand-500', 'text-white', 'dark:bg-brand-600', 'active-qty');
+                }
+            });
+        });
+
+        // Helper: Generate structured citizen profile with precise NIK
+        function generateCitizen() {
+            const provCode = provinceSelect.value;
+            const provName = wilayahData[provCode].name;
+            
+            const regCode = regencySelect.value;
+            const regName = wilayahData[provCode].regencies[regCode];
+
+            // Random Kecamatan (01 - 25)
+            const randomKecVal = Math.floor(Math.random() * 25) + 1;
+            const kecCode = randomKecVal.toString().padStart(2, '0');
+
+            // Gender Setup
+            let gender = genderSelect.value;
+            if (gender === 'RANDOM') {
+                gender = Math.random() > 0.5 ? 'LAKI' : 'PEREMPUAN';
+            }
+
+            // Date of birth calculations
+            let dob;
+            if (dobRandomCheckbox.checked) {
+                // Generate random age between 17 and 80 years
+                const start = new Date();
+                start.setFullYear(start.getFullYear() - 80);
+                const end = new Date();
+                end.setFullYear(end.getFullYear() - 17);
+                dob = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+            } else {
+                dob = new Date(dobInput.value || "1995-08-17");
+            }
+
+            const birthDay = dob.getDate();
+            const birthMonth = dob.getMonth() + 1;
+            const birthYearFull = dob.getFullYear();
+            const birthYear = birthYearFull.toString().slice(-2);
+
+            // NIK Date code modification: Females have Day code added with 40
+            let rawDay = birthDay;
+            if (gender === 'PEREMPUAN') {
+                rawDay = birthDay + 40;
+            }
+
+            const dayString = rawDay.toString().padStart(2, '0');
+            const monthString = birthMonth.toString().padStart(2, '0');
+            const yearString = birthYear;
+
+            // DoB block (6 digits)
+            const dobCode = `${dayString}${monthString}${yearString}`;
+
+            // Unique serial number sequence (4 digits)
+            const seqVal = Math.floor(Math.random() * 150) + 1; // Simulation serial 1-150
+            const serialCode = seqVal.toString().padStart(4, '0');
+
+            // Complete NIK Structure
+            const finalNik = `${provCode}${regCode}${kecCode}${dobCode}${serialCode}`;
+
+            // Profile creation for interactive KTP
+            const genderNames = indonesianNames[gender];
+            const fullName = genderNames[Math.floor(Math.random() * genderNames.length)].toUpperCase();
+            
+            const randomKecName = listKecamatan[Math.floor(Math.random() * listKecamatan.length)].toUpperCase();
+            const randomKelName = listKelurahan[Math.floor(Math.random() * listKelurahan.length)].toUpperCase();
+            const randomAgama = listAgama[Math.floor(Math.random() * listAgama.length)];
+            const randomStatus = listStatus[Math.floor(Math.random() * listStatus.length)];
+            const randomKerja = listPekerjaan[Math.floor(Math.random() * listPekerjaan.length)];
+            const randomGol = listGolDarah[Math.floor(Math.random() * listGolDarah.length)];
+            
+            const streetNum = Math.floor(Math.random() * 150) + 1;
+            const randomAlamat = `JL. MAWAR INDAH NO. ${streetNum}`;
+            const rt = (Math.floor(Math.random() * 10) + 1).toString().padStart(3, '0');
+            const rw = (Math.floor(Math.random() * 10) + 1).toString().padStart(3, '0');
+
+            return {
+                nik: finalNik,
+                provName: provName.toUpperCase(),
+                regName: regName.toUpperCase(),
+                fullName: fullName,
+                ttl: `${regName.replace('Kab. ', '').replace('Kota ', '').toUpperCase()}, ${birthDay.toString().padStart(2, '0')}-${monthString}-${birthYearFull}`,
+                gender: gender === 'LAKI' ? 'LAKI-LAKI' : 'PEREMPUAN',
+                golDarah: randomGol,
+                alamat: randomAlamat,
+                rtRw: `${rt}/${rw}`,
+                kel: randomKelName,
+                kec: randomKecName,
+                agama: randomAgama,
+                status: randomStatus,
+                kerja: randomKerja,
+                yearFull: birthYearFull
+            };
+        }
+
+        generateBtn.addEventListener('click', () => {
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<i class="fa-solid fa-circle-notch animate-spin"></i> <span>Sedang Mengenerate...</span>';
+
+            setTimeout(() => {
+                generatedData = [];
+                for (let i = 0; i < currentQuantity; i++) {
+                    generatedData.push(generateCitizen());
+                }
+
+                renderResults();
+                
+                // Show first entry inside KTP Preview on success
+                showKtpPreview(0);
+
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>Generate NIK Sekarang</span>';
+                
+                showToast(`Sukses membuat ${currentQuantity} NIK!`);
+            }, 400);
+        });
+
+        // Display results to list view
+        function renderResults() {
+            if (generatedData.length === 0) {
+                emptyState.classList.remove('hidden');
+                resultsWrapper.classList.add('hidden');
+                resultCountBadge.classList.add('hidden');
+                utilityActions.classList.add('hidden');
+                ktpPreviewSection.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            resultsWrapper.classList.remove('hidden');
+            resultCountBadge.classList.remove('hidden');
+            utilityActions.classList.remove('hidden');
+
+            resultCountBadge.textContent = `${generatedData.length} NIK`;
+            
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            generationTimestamp.textContent = `Dibuat pada: ${timeString}`;
+
+            resultsList.innerHTML = '';
+            
+            generatedData.forEach((citizen, index) => {
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between bg-slate-50 dark:bg-slate-900 border border-slate-150 dark:border-slate-700/60 p-3.5 rounded-xl hover:border-brand-300 dark:hover:border-slate-600 transition-all cursor-pointer group";
+                item.setAttribute('onclick', `showKtpPreview(${index})`);
+                
+                item.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="text-xs font-mono font-bold text-slate-400 dark:text-slate-600 bg-slate-200/50 dark:bg-slate-800 px-2 py-0.5 rounded-md">${index + 1}</span>
+                        <div class="flex flex-col">
+                            <span class="font-mono text-base font-semibold tracking-wider text-slate-800 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                                <span class="text-brand-600 dark:text-brand-500 font-bold">${citizen.nik.substring(0, 4)}</span>${citizen.nik.substring(4)}
+                            </span>
+                            <span class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+                                ${citizen.fullName} • ${citizen.gender} • ${citizen.regName}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-1">
+                        <span class="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-all mr-1">
+                            <i class="fa-solid fa-eye text-xs mr-1"></i>KTP
+                        </span>
+                        <button onclick="event.stopPropagation(); copySingle('${citizen.nik}', this)" class="text-xs font-medium text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-400 p-2 hover:bg-white dark:hover:bg-slate-800 rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all" title="Salin NIK">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                `;
+                resultsList.appendChild(item);
+            });
+        }
+
+        function showKtpPreview(index) {
+            if (index < 0 || index >= generatedData.length) return;
+            const c = generatedData[index];
+
+            // Render live text to mock KTP frame
+            ktpHeaderProv.textContent = c.provName;
+            ktpHeaderKab.textContent = c.regName;
+            ktpNik.textContent = c.nik;
+            ktpNama.textContent = c.fullName;
+            ktpTtl.textContent = c.ttl;
+            ktpGender.textContent = c.gender;
+            ktpGolDarah.textContent = c.golDarah;
+            ktpAlamat.textContent = c.alamat;
+            ktpRtRw.textContent = c.rtRw;
+            ktpKel.textContent = c.kel;
+            ktpKec.textContent = c.kec;
+            ktpAgama.textContent = c.agama;
+            ktpStatus.textContent = c.status;
+            ktpKerja.textContent = c.kerja;
+            
+            // Signature city
+            ktpIssueCity.textContent = c.regName.replace('KAB. ', '').replace('KOTA ', '');
+            
+            // Realistic issue date (around 17th birthday or later, e.g. current year - some buffer)
+            const currentYear = new Date().getFullYear();
+            ktpIssueDate.textContent = `25-06-${currentYear}`;
+
+            // KTP background rule easter egg:
+            // Odd birth years use Red background, Even birth years use Blue background!
+            if (c.yearFull % 2 === 0) {
+                ktpPhotoFrame.className = "w-full aspect-[3/4] border-2 border-slate-500/30 flex flex-col items-center justify-center relative overflow-hidden bg-sky-600";
+            } else {
+                ktpPhotoFrame.className = "w-full aspect-[3/4] border-2 border-slate-500/30 flex flex-col items-center justify-center relative overflow-hidden bg-rose-600";
+            }
+
+            // Adjust photo avatar
+            if (c.gender === 'PEREMPUAN') {
+                ktpPhotoIcon.className = "fa-solid fa-user-dress text-[22px] sm:text-4.5xl text-white/95 mt-1 sm:mt-2";
+            } else {
+                ktpPhotoIcon.className = "fa-solid fa-user-tie text-[22px] sm:text-4.5xl text-white/95 mt-1 sm:mt-2";
+            }
+
+            ktpPreviewSection.classList.remove('hidden');
+        }
+
+        function closeKtpPreview() {
+            ktpPreviewSection.classList.add('hidden');
+        }
+
+        function clearResults() {
+            generatedData = [];
+            renderResults();
+            showToast("Hasil dihapus");
+        }
+
+        function copySingle(text, element) {
+            fallbackCopy(text);
+            
+            const icon = element.querySelector('i');
+            icon.className = "fa-solid fa-check text-green-500";
+            element.classList.add('border-green-300', 'bg-green-50', 'dark:bg-green-950/20');
+            
+            showToast("NIK berhasil disalin ke papan klip!");
+
+            setTimeout(() => {
+                icon.className = "fa-regular fa-copy";
+                element.classList.remove('border-green-300', 'bg-green-50', 'dark:bg-green-950/20');
+            }, 1500);
+        }
+
+        function copyAll() {
+            if (generatedData.length === 0) return;
+            const textToCopy = generatedData.map(c => c.nik).join('\n');
+            fallbackCopy(textToCopy);
+            showToast(`Berhasil menyalin ${generatedData.length} NIK sekaligus!`);
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.position = "fixed";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Gagal menyalin', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function downloadAsText() {
+            if (generatedData.length === 0) return;
+            
+            // Build text formatting containing name & details for easy parsing
+            const rows = generatedData.map(c => `${c.nik} | ${c.fullName} | ${c.gender} | ${c.regName}`).join('\r\n');
+            const blob = new Blob([rows], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const timeStr = now.toTimeString().split(' ')[0].replace(/:/g, '-');
+            
+            link.download = `NIK_Indonesia_Generated_${dateStr}_${timeStr}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showToast("Berkas TXT berhasil diunduh!");
+        }
+
+        function showToast(message) {
+            toastMessage.textContent = message;
+            toast.classList.remove('hidden', 'opacity-0', 'translate-y-[-10px]');
+            toast.classList.add('flex', 'opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 300);
+            }, 3000);
+        }
+
+        // Run application
+        window.onload = function() {
+            initApp();
+        }
+    </script>
+</body>
+</html>
